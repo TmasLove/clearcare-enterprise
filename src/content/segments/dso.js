@@ -2,6 +2,7 @@ export default {
   slug: 'dso',
   eyebrow: 'FOR DSOs & DENTAL GROUPS',
   seoTitle: 'In-House Dental Membership Plans for DSOs | Clear Care',
+  seoDescription: 'Launch a branded in-house dental membership across every practice: recurring revenue, patient loyalty, multi-location management from one group account.',
   h1: 'Fill chairs with your own membership plan',
   subhead:
     'Launch a branded in-house dental membership across your practices — drive recurring revenue and patient loyalty without insurance friction.',

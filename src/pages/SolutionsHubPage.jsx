@@ -22,8 +22,8 @@ export default function SolutionsHubPage() {
   return (
     <>
       <Seo
-        title="Solutions"
-        description="One platform. Every way to offer dental — for employers, TPAs, DSOs, associations, and white-label partners."
+        fullTitle="White-Label Dental Membership Platform Solutions: Clear Care"
+        description="One platform, every way to offer dental: employers, TPAs, DSOs, associations and partners launching a white-label dental membership under their own brand."
         path="/solutions"
       />
 

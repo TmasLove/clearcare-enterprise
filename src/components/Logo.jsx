@@ -1,4 +1,8 @@
-const LOGO_SRC = '/Clear Care Dental logo 2026.png';
+// Imported (not referenced as a root URL) so the build emits a content-hashed copy
+// under /assets/, which the server caches for a year. The plain copy in public/ stays
+// for the og:image, twitter:image and Organization logo URLs in index.html.
+import LOGO_SRC from '../../public/Clear Care Dental logo 2026.png';
+
 export default function Logo({ height = 36 }) {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 12 }}>
