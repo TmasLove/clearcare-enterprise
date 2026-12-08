@@ -38,7 +38,11 @@ export default function LoginPage() {
 
   return (
     <>
-      <Seo title="Sign in" path="/login" />
+      <Seo
+        fullTitle="Clear Care Dental Enterprise Sign In: Partner Portal"
+        description="Sign in to your Clear Care Enterprise portal: the dental benefits platform for employers, TPAs, DSOs, associations and white-label partners."
+        path="/login"
+      />
       <div className={styles.wrap}>
         <div className={styles.card}>
           <div className={styles.header}>

@@ -69,7 +69,7 @@ export default function EnrollPage() {
     <>
       <Seo
         title="Get started"
-        description="Start offering modern dental benefits to your team — set up in days, not quarters."
+        description="Set up Clear Care Enterprise for your team, group or organization: affordable plans, a real member app and support included, running in days, not quarters."
         path="/enroll"
       />
 
