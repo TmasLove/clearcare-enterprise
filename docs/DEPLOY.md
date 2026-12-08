@@ -73,6 +73,25 @@ Certbot rewrites the server block to listen on 443 and sets up auto-renew.
 
 At this point **https://clearcaredentalenterprise.com is live.**
 
+### Send www to the main address (done on the server 2026-12-08)
+Certbot leaves `www.clearcaredentalenterprise.com` serving its own copy of the site, which Google sees as
+a duplicate. Two edits make every www address forward to the main one in a single 301:
+
+1. In the `listen 443` server block, right under `server_name`:
+   ```nginx
+   if ($host = www.clearcaredentalenterprise.com) {
+       return 301 https://clearcaredentalenterprise.com$request_uri;
+   }
+   ```
+2. In the port-80 block Certbot wrote, change the www line from
+   `return 301 https://$host$request_uri;` to
+   `return 301 https://clearcaredentalenterprise.com$request_uri;`
+
+Then `sudo nginx -t && sudo systemctl reload nginx`. Check:
+`curl -sI https://www.clearcaredentalenterprise.com/login/` answers `301` with
+`location: https://clearcaredentalenterprise.com/login/`. The file as it was before is kept on the server as
+`/etc/nginx/sites-available/clearcare-enterprise.bak-2026-12-08`.
+
 ---
 
 ## 4. Redeploy (after any future change)
