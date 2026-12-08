@@ -25,8 +25,8 @@ export default function DemoPage() {
   return (
     <>
       <Seo
-        fullTitle="Book a Clear Care Enterprise Demo: Dental Benefits Platform"
-        description="See Clear Care Enterprise in action: a 20-minute demo of how it powers dental benefits for employers, TPAs, DSOs, and partners."
+        fullTitle="Dental Benefits Platform Demo | Clear Care Dental Enterprise"
+        description="Book a 20-minute demo of Clear Care Enterprise. We'll show how it runs dental benefits for employers, TPAs, DSOs and partners, and what a rollout looks like."
         path="/demo"
       />
 

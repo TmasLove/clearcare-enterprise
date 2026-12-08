@@ -39,7 +39,7 @@ export default function LoginPage() {
   return (
     <>
       <Seo
-        fullTitle="Clear Care Dental Enterprise Sign In: Partner Portal"
+        fullTitle="Partner Portal Sign In | Clear Care Dental Enterprise"
         description="Sign in to your Clear Care Enterprise portal: the dental benefits platform for employers, TPAs, DSOs, associations and white-label partners."
         path="/login"
       />

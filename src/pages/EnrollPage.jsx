@@ -68,7 +68,7 @@ export default function EnrollPage() {
   return (
     <>
       <Seo
-        title="Get started"
+        fullTitle="Set Up Dental Benefits | Clear Care Dental Enterprise"
         description="Set up Clear Care Enterprise for your team, group or organization: affordable plans, a real member app and support included, running in days, not quarters."
         path="/enroll"
       />
@@ -78,7 +78,7 @@ export default function EnrollPage() {
         <Reveal>
           <div className={styles.hero}>
             <div className={`eyebrow-plain ${styles.eyebrow}`}>GET STARTED</div>
-            <h1 className={styles.h1}>Modern dental benefits, starting today</h1>
+            <h1 className={styles.h1}>Set up dental benefits for your team</h1>
             <p className={styles.sub}>
               Set up Clear Care Enterprise for your team, group, or organization —
               affordable plans, a real member app, and support included.

@@ -114,7 +114,7 @@ export default function HomePage() {
   return (
     <>
       <Seo
-        fullTitle="Clear Care Dental Enterprise: Benefits Platform for Partners"
+        fullTitle="Dental Benefits Platform | Clear Care Dental Enterprise"
         description="White-label dental benefits platform for employers, TPAs, DSOs and associations: app-first member experience, plans and enrollment built in. Launch in days."
         path="/"
       />
