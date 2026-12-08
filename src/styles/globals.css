@@ -56,15 +56,18 @@
 /* Stand-in shown for the moment before Figtree arrives from Google Fonts, sized to
    take up about the same room so the hero does not re-wrap and push the page down
    when the font swaps (layout shift). Line boxes match Figtree's ascent 0.95 and
-   descent 0.25 (both divided by size-adjust). size-adjust is an estimate of Figtree's
-   width against Arial; tune it if a lab run still shows a shift on the hero. */
+   descent 0.25 (both divided by size-adjust). size-adjust is Figtree's width against
+   Arial, set separately for regular and bold. 2026-12-08, measured with Figtree held back
+   2.5 s on a throttled phone and a 1440px desktop: the old shared 104% shifted the phone
+   hero by 0.139; regular 101% / bold 100% is 0.001 on both. Bold is the sensitive one:
+   99% and below shifted desktop (0.03), 100.5% and above shifted phones (0.036). */
 @font-face {
   font-family: 'Figtree Fallback';
   font-weight: 100 500;
   src: local('Arial'), local('Liberation Sans'), local('Arimo'), local('Roboto'), local('Helvetica');
-  size-adjust: 104%;
-  ascent-override: 91.35%;
-  descent-override: 24.04%;
+  size-adjust: 101%;
+  ascent-override: 94.06%;
+  descent-override: 24.75%;
   line-gap-override: 0%;
 }
 
@@ -72,9 +75,9 @@
   font-family: 'Figtree Fallback';
   font-weight: 600 900;
   src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Arimo Bold'), local('Roboto Bold'), local('Roboto-Bold'), local('Helvetica Bold'), local('Helvetica-Bold');
-  size-adjust: 104%;
-  ascent-override: 91.35%;
-  descent-override: 24.04%;
+  size-adjust: 100%;
+  ascent-override: 95%;
+  descent-override: 25%;
   line-gap-override: 0%;
 }
 
