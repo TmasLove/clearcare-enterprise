@@ -850,6 +850,7 @@
   .heroPhone { left: 50%; }
   .callout { width: 172px; padding: 11px 12px; font-size: 0.78rem; border-radius: 13px; }
   .c4 { width: 150px; }
+  .c1, .c3 { right: 0; }
   .saved { font-size: 1.6rem; }
   .billRow { gap: 14px; }
 
