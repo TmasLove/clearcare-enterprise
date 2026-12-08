@@ -1,0 +1,908 @@
+/* Home page, 2026-12-08. Colors come from the Clear Care app itself: its navy #1B4F72,
+   sky #0EA5E9 and the green it uses for savings. Motion uses transform, opacity and
+   clip-path only. The CSS defaults are the finished picture; the page's script feeds
+   scroll progress in as --p (0 to 1) and only then do things move. */
+
+:global(:root) {
+  --ink-brand: #1B4F72;
+  --dot-fill: #1B4F72;
+  --dot-ink: #FFFFFF;
+  --mint-ink: #047857;
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  interpolate-size: allow-keywords;
+}
+
+:global([data-theme="dark"]) {
+  --ink-brand: #7DD3FC;
+  --dot-fill: #0EA5E9;
+  --dot-ink: #06283A;
+  --mint-ink: #34D399;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Shared type ──────────────────────────────────────────────────────────── */
+
+.h2 {
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  max-width: 16em;
+}
+
+.h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.lede {
+  margin-top: 18px;
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 36em;
+}
+
+.body {
+  margin-top: 8px;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  max-width: 34em;
+}
+
+.small {
+  margin-top: 6px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.icon { flex: none; }
+
+/* The one hover language: an underline drawn left to right, and the arrow nudging over. */
+.arrow { flex: none; transition: transform 0.15s var(--ease-ui); }
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  font-size: 1.02rem;
+  color: var(--ink-brand);
+  padding-bottom: 3px;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 2px;
+  transition: background-size 0.15s var(--ease-ui);
+}
+
+.textLink:hover,
+.textLink:focus-visible { background-size: 100% 2px; }
+.textLink:hover .arrow,
+.textLink:focus-visible .arrow { transform: translateX(3px); }
+.textLink:focus-visible { outline: 2px solid var(--sky); outline-offset: 4px; border-radius: 4px; }
+
+/* Kinetic heading: words rise once into place, then hold. Held back only after the
+   page's script has added .mo to <html>, so the built page shows the heading whole. */
+.kinetic .word {
+  display: inline-block;
+  transition: opacity 0.6s var(--ease-out), transform 0.75s var(--ease-out), filter 0.6s var(--ease-out);
+  transition-delay: calc(var(--i) * 70ms);
+}
+
+:global(html.mo) .kinetic:not([data-in]) .word {
+  opacity: 0;
+  transform: translateY(0.6em);
+  filter: blur(6px);
+}
+
+/* ── Phone ────────────────────────────────────────────────────────────────── */
+
+.phone {
+  --pw: 260px;
+  width: var(--pw);
+  padding: calc(var(--pw) * 0.032);
+  border-radius: calc(var(--pw) * 0.17);
+  background: #0B1220;
+  box-shadow:
+    0 50px 90px -40px rgba(15, 23, 42, 0.55),
+    0 18px 36px -18px rgba(15, 23, 42, 0.35),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.09);
+}
+
+.screen {
+  position: relative;
+  aspect-ratio: 400 / 869;
+  overflow: hidden;
+  border-radius: calc(var(--pw) * 0.14);
+  background: #F2F2F7;
+}
+
+.screen img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* Cut off at the bottom so the phone runs out of its frame. */
+.phoneCrop { padding-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.phoneCrop .screen { aspect-ratio: 400 / 700; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+
+/* ── 1. Hero ──────────────────────────────────────────────────────────────── */
+
+
+.hero {
+  padding: 56px 0 88px;
+  background: linear-gradient(180deg, var(--hero-bg-tint) 0%, var(--surface-0) 100%);
+  overflow: hidden;
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+
+/* The heading is always two lines, "The dental benefits" / "platform for partners",
+   sized to its column so the second line fits with about 4% to spare. Left to wrap on
+   its own it broke differently in Figtree and in the stand-in font shown before Figtree
+   arrives (the first line fit Figtree with under 5px to spare at 1440), so "for partners"
+   jumped up a line when the font landed. Measured 2026-12-08: "platform for partners" is
+   9.115em in Figtree and 9.165em in the stand-in. */
+.heroText { container-type: inline-size; }
+
+.heroLine { display: block; white-space: nowrap; }
+
+.heroH1 {
+  font-size: clamp(2.2rem, 4.4vw, 3.8rem);
+  font-size: min(4.4rem, 100cqi / 9.6);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--text-primary);
+}
+
+.heroAccent { color: var(--ink-brand); }
+
+.heroSub {
+  margin-top: 24px;
+  font-size: 1.2rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  /* 27em, not wider: at 33em the paragraph sat right on the edge between three and four
+     lines on 1280 to 1440 screens, so it wrapped differently before and after Figtree
+     arrived and the hero jumped. At 27em it is four lines in both. */
+  max-width: 27em;
+}
+
+.heroActions {
+  margin-top: 36px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 28px;
+}
+
+/* The scene. The stage enters once on load (transform only, so the picture is never
+   hidden), then drifts up and shrinks a little as the hero scrolls away (--p). */
+.scene { position: relative; display: flex; flex-direction: column; align-items: center; }
+
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  height: 640px;
+  translate: 0 calc(var(--p, 0) * -90px);
+  scale: calc(1 - var(--p, 0) * 0.08);
+  transform-origin: 50% 30%;
+  animation: stageIn 1s var(--ease-out) backwards;
+}
+
+@keyframes stageIn {
+  from { transform: translateY(28px) scale(0.97); }
+  to { transform: none; }
+}
+
+.backCard {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 400px;
+  aspect-ratio: 1.586;
+  padding: 26px 28px;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #1B4F72 0%, #0C4A6E 55%, #0F172A 100%);
+  box-shadow: 0 40px 80px -40px rgba(15, 23, 42, 0.6);
+  transform: translate(-50%, -50%) translate(-96px, -150px) rotate(-9deg);
+}
+
+.backCardName { font-weight: 800; letter-spacing: 0.18em; font-size: 1.05rem; }
+.backCardSub { font-size: 0.8rem; opacity: 0.7; }
+
+.heroPhone {
+  --pw: 270px;
+  position: absolute;
+  left: 57%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.shot { opacity: 0; }
+.shot.s4 { opacity: 1; }
+
+.callout {
+  position: absolute;
+  z-index: 2;
+  width: 232px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 28px 50px -26px rgba(15, 23, 42, 0.4);
+  opacity: 0;
+}
+
+.callout.s4 { opacity: 1; }
+
+.calloutLabel { font-weight: 700; color: var(--text-primary); }
+
+/* One callout shows at a time; they alternate sides around the phone. */
+.c1 { right: -12px; top: 26%; }
+.c2 { left: 0; top: 64%; }
+.c3 { right: -12px; top: 58%; }
+.c4 { left: 4px; top: 62%; width: 200px; }
+
+.was { color: var(--text-tertiary); }
+.wasPrice { position: relative; display: inline-block; font-weight: 600; }
+
+.strike {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 52%;
+  height: 2px;
+  border-radius: 2px;
+  background: #E11D48;
+  transform-origin: left center;
+}
+
+.included { font-weight: 700; color: var(--mint-ink); }
+
+.billRow { display: flex; gap: 22px; }
+.billRow span { display: flex; flex-direction: column; font-size: 0.78rem; color: var(--text-tertiary); }
+.billRow b { font-size: 1.05rem; color: var(--text-primary); }
+.billRow b.mint, .mint { color: var(--mint-ink); }
+
+@property --save {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 942;
+}
+
+.saved {
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--mint-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.count::before {
+  counter-reset: save var(--save, 942);
+  content: '$' counter(save);
+}
+
+/* The loop: 14 seconds, four moments of 3.5 s. It is parked at 90% (the savings, fully
+   counted) until the scene is on screen, and parks wherever it is when paused. */
+.shot,
+.callout,
+.strike,
+.included,
+.count {
+  animation-duration: 14s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-delay: -12.6s;
+  animation-play-state: paused;
+}
+
+.scene[data-play] .shot,
+.scene[data-play] .callout,
+.scene[data-play] .strike,
+.scene[data-play] .included,
+.scene[data-play] .count { animation-play-state: running; }
+
+.shot.s1 { animation-name: shot1; }
+.shot.s2 { animation-name: shot2; }
+.shot.s3 { animation-name: shot3; }
+.shot.s4 { animation-name: shot4; }
+.callout.s1 { animation-name: cal1; }
+.callout.s2 { animation-name: cal2; }
+.callout.s3 { animation-name: cal3; }
+.callout.s4 { animation-name: cal4; }
+.strike { animation-name: strike; }
+.included { animation-name: included; }
+.count { animation-name: count; animation-timing-function: ease-out; }
+
+@keyframes shot1 { 0% { opacity: 0; } 2%, 24% { opacity: 1; } 26%, 100% { opacity: 0; } }
+@keyframes shot2 { 0%, 24% { opacity: 0; } 26%, 49% { opacity: 1; } 51%, 100% { opacity: 0; } }
+@keyframes shot3 { 0%, 49% { opacity: 0; } 51%, 74% { opacity: 1; } 76%, 100% { opacity: 0; } }
+@keyframes shot4 { 0% { opacity: 1; } 2%, 74% { opacity: 0; } 76%, 100% { opacity: 1; } }
+
+@keyframes cal1 { 0%, 3% { opacity: 0; translate: 0 10px; } 6%, 22% { opacity: 1; translate: 0 0; } 25%, 100% { opacity: 0; translate: 0 -6px; } }
+@keyframes cal2 { 0%, 28% { opacity: 0; translate: 0 10px; } 31%, 47% { opacity: 1; translate: 0 0; } 50%, 100% { opacity: 0; translate: 0 -6px; } }
+@keyframes cal3 { 0%, 53% { opacity: 0; translate: 0 10px; } 56%, 72% { opacity: 1; translate: 0 0; } 75%, 100% { opacity: 0; translate: 0 -6px; } }
+@keyframes cal4 { 0% { opacity: 1; translate: 0 0; } 2%, 78% { opacity: 0; translate: 0 10px; } 81%, 100% { opacity: 1; translate: 0 0; } }
+
+@keyframes strike { 0%, 9% { scale: 0 1; } 13%, 100% { scale: 1 1; } }
+@keyframes included { 0%, 13% { opacity: 0; } 16%, 100% { opacity: 1; } }
+@keyframes count { 0%, 80% { --save: 0; } 87%, 100% { --save: 942; } }
+
+.pause {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--surface-0);
+  border: 1px solid var(--border-strong);
+  transition: color 0.15s var(--ease-ui), border-color 0.15s var(--ease-ui);
+}
+
+.pause:hover { color: var(--text-primary); border-color: var(--text-tertiary); }
+.pause:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
+
+/* ── 2. Who it's for ─────────────────────────────────────────────────────── */
+
+.who {
+  padding: 120px 0;
+  background: var(--surface-0);
+  scroll-margin-top: 40px;
+}
+
+.whoHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: end;
+  margin-bottom: 48px;
+}
+
+.whoHead .lede { margin-top: 0; justify-self: end; max-width: 26em; }
+
+.whoList { list-style: none; border-top: 1px solid var(--border-strong); }
+
+.whoRow {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) auto;
+  gap: 32px;
+  align-items: center;
+  padding: 26px 12px;
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--ink-brand);
+  transition: background-color 0.15s var(--ease-ui);
+}
+
+.whoRow:hover,
+.whoRow:focus-visible { background: var(--surface-1); }
+.whoRow:focus-visible { outline: 2px solid var(--sky); outline-offset: -2px; border-radius: 8px; }
+
+.whoName {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.underline {
+  padding-bottom: 2px;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 2px;
+  transition: background-size 0.15s var(--ease-ui);
+}
+
+.whoRow:hover .underline,
+.whoRow:focus-visible .underline { background-size: 100% 2px; }
+.whoRow:hover .arrow,
+.whoRow:focus-visible .arrow { transform: translateX(3px); }
+
+.whoLine { font-size: 1.05rem; line-height: 1.5; color: var(--text-secondary); }
+
+/* ── 3. The app ──────────────────────────────────────────────────────────── */
+
+.app {
+  padding-top: 120px;
+  background: var(--surface-1);
+  overflow: hidden;
+}
+
+.stripWrap { margin-top: 56px; height: 560px; overflow: hidden; }
+
+/* The row drifts sideways as the section passes: --p runs 0 to 1, rest is 0.5. */
+.strip {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 32px;
+  padding: 0 24px;
+  translate: calc((var(--p, 0.5) - 0.5) * -140px) 0;
+}
+
+.stripItem { flex: none; width: 250px; display: flex; flex-direction: column; }
+.stripItem .small { min-height: 6em; margin-bottom: 22px; }
+.stripPhone { --pw: 250px; }
+.stripItem:nth-child(even) .stripPhone { margin-top: 56px; }
+
+/* ── 4. How you launch ───────────────────────────────────────────────────── */
+
+.launch { padding: 120px 0; background: var(--surface-0); }
+
+.launchGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 72px;
+  align-items: start;
+}
+
+.launchHead { position: sticky; top: 120px; }
+
+.stepsWrap { position: relative; }
+
+/* The line is drawn down the steps by the scroll, and each step's circle fills as the
+   line reaches it. */
+.stepsLine {
+  position: absolute;
+  left: 27px;
+  top: 28px;
+  bottom: 40px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--border-strong);
+  overflow: hidden;
+}
+
+.stepsLine > span {
+  position: absolute;
+  inset: 0;
+  background: var(--dot-fill);
+  transform-origin: top;
+  scale: 1 var(--p, 1);
+}
+
+.steps { list-style: none; display: grid; gap: 64px; position: relative; }
+
+.step {
+  --k: clamp(0, (var(--p, 1) - var(--at)) * 8, 1);
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  column-gap: 24px;
+  align-items: start;
+}
+
+.step .h3 { padding-top: 14px; }
+.step .body { grid-column: 2; }
+
+.stepDot {
+  grid-row: span 2;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--surface-0);
+  border: 2px solid var(--border-strong);
+  color: var(--text-tertiary);
+}
+
+.stepDot::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: var(--dot-fill);
+  opacity: var(--k);
+  scale: calc(0.6 + var(--k) * 0.4);
+}
+
+.stepDot .icon {
+  position: relative;
+  color: color-mix(in srgb, var(--dot-ink) calc(var(--k) * 100%), var(--text-tertiary));
+}
+
+/* ── 5. Prices: the one dark band ───────────────────────────────────────── */
+
+.prices {
+  position: relative;
+  color: #FFFFFF;
+  background: linear-gradient(160deg, #0F172A 0%, #12324A 100%);
+}
+
+.pricesPin { padding: 112px 0; }
+
+@media (min-width: 1000px) and (min-height: 640px) {
+  .prices { height: 210vh; }
+  .pricesPin {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 64px 0 0;
+    display: flex;
+    align-items: center;
+  }
+  .pricesPin > div { width: 100%; }
+}
+
+.pricesGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 64px;
+  align-items: center;
+}
+
+.prices .h2 { color: #FFFFFF; max-width: 14em; }
+.prices .lede { color: #CBD5E1; }
+
+.priceList {
+  list-style: none;
+  margin-top: 32px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  max-width: 600px;
+}
+
+/* Each row's moment: the old price is struck through and dims, then the member's price
+   slides in. --at is where in the scroll it happens. */
+.priceRow {
+  --k: clamp(0, (var(--p, 1) - var(--at)) * 5, 1);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.5rem 7.5rem;
+  gap: 16px;
+  align-items: center;
+  padding: 15px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  font-variant-numeric: tabular-nums;
+}
+
+.priceName { font-size: 1.05rem; font-weight: 600; }
+.priceName small { display: block; margin-top: 2px; font-size: 0.78rem; font-weight: 500; color: #94A3B8; }
+
+.priceWas {
+  position: relative;
+  justify-self: end;
+  font-size: 1.05rem;
+  color: color-mix(in srgb, #7C8BA1 calc(var(--k) * 100%), #F1F5F9);
+}
+
+.priceStrike {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 52%;
+  height: 2px;
+  border-radius: 2px;
+  background: #FB7185;
+  transform-origin: left center;
+  scale: var(--k) 1;
+}
+
+.priceNow {
+  justify-self: end;
+  white-space: nowrap;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #34D399;
+  opacity: var(--k);
+  translate: calc((1 - var(--k)) * 14px) 0;
+}
+
+.source { margin-top: 18px; font-size: 0.85rem; color: #94A3B8; }
+
+.pricePhone { --pw: 290px; justify-self: center; }
+
+/* ── 6. Under your own brand ─────────────────────────────────────────────── */
+
+.brand { padding: 120px 0; background: var(--surface-0); }
+
+.brandGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 72px;
+  align-items: center;
+}
+
+.brandText .textLink { margin-top: 24px; }
+
+.cardStage {
+  --k: clamp(0, (var(--p, 1) - 0.2) * 1.8, 1);
+  display: grid;
+  place-items: center;
+  padding: 32px 0;
+}
+
+.cardTilt { position: relative; width: min(460px, 100%); rotate: -4deg; }
+
+.card {
+  aspect-ratio: 1.586;
+  padding: 26px 28px;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #1B4F72 0%, #0C4A6E 50%, #0F172A 100%);
+  box-shadow: 0 44px 80px -40px rgba(15, 23, 42, 0.6);
+}
+
+.cardPartner { background: linear-gradient(135deg, #9A3412 0%, #5B1D0A 60%, #2B0F06 100%); }
+
+/* The partner's card is wiped in over Clear Care's, left to right, by the scroll. */
+.cardWipe { position: absolute; inset: 0; clip-path: inset(0 calc((1 - var(--k)) * 100%) 0 0); }
+
+.cardTop { display: flex; align-items: center; gap: 12px; }
+.cardBrand { display: flex; flex-direction: column; gap: 2px; }
+.cardBrand b { font-weight: 800; letter-spacing: 0.16em; font-size: 1.02rem; }
+.cardBrand small { font-size: 0.78rem; opacity: 0.72; }
+
+.cardMark {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: #FDBA74;
+  box-shadow: inset 0 0 0 7px rgba(255, 255, 255, 0.28);
+}
+
+.cardFields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; }
+.cardFields small { display: block; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.68; }
+.cardFields span { font-size: 0.95rem; font-weight: 600; }
+.cardWide { grid-column: span 2; }
+.cardFields .cardName { font-size: 1.3rem; font-weight: 700; }
+
+/* ── 7. Security ─────────────────────────────────────────────────────────── */
+
+.security { padding: 120px 0; background: var(--surface-1); }
+
+.statement {
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  max-width: 17em;
+}
+
+.mark { position: relative; white-space: nowrap; }
+
+/* Drawn under the one fact as it crosses the screen. */
+.markLine {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  bottom: -0.2em;
+  height: 0.34em;
+  overflow: visible;
+}
+
+.markLine path {
+  fill: none;
+  stroke: var(--sky);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--p, 1));
+}
+
+.secList {
+  list-style: none;
+  margin-top: 64px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 36px;
+}
+
+.secList li {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.secList .icon { color: var(--ink-brand); }
+
+/* ── 8. Questions ────────────────────────────────────────────────────────── */
+
+.faq { padding: 120px 0; background: var(--surface-0); }
+
+.faqGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 64px;
+  align-items: start;
+}
+
+.faqList { border-top: 1px solid var(--border-strong); }
+.faqItem { border-bottom: 1px solid var(--border-strong); }
+
+.faqItem summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 4px;
+  font-size: 1.1rem;
+  font-weight: 650;
+  color: var(--text-primary);
+  transition: color 0.15s var(--ease-ui);
+}
+
+.faqItem summary::-webkit-details-marker { display: none; }
+.faqItem summary:hover { color: var(--ink-brand); }
+.faqItem summary:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; border-radius: 6px; }
+.faqItem summary svg { flex: none; transition: rotate 0.2s var(--ease-ui); }
+.faqItem[open] summary svg { rotate: 180deg; }
+
+.faqItem p {
+  padding: 0 4px 24px;
+  max-width: 40em;
+  font-size: 1.02rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+/* Opens smoothly where the browser can animate to height: auto; instantly elsewhere. */
+.faqItem::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height 0.3s var(--ease-out), content-visibility 0.3s allow-discrete;
+}
+
+.faqItem[open]::details-content { height: auto; }
+
+/* ── 9. Close ────────────────────────────────────────────────────────────── */
+
+.close {
+  padding: 120px 0;
+  text-align: center;
+  color: #FFFFFF;
+  background: linear-gradient(160deg, #0F172A 0%, #1B4F72 100%);
+}
+
+.closeH2 {
+  font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #FFFFFF;
+}
+
+.closeSub {
+  margin: 20px auto 36px;
+  max-width: 32em;
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: #CBD5E1;
+}
+
+/* ── Smaller screens ─────────────────────────────────────────────────────── */
+
+@media (max-width: 1000px) {
+  .heroGrid { grid-template-columns: 1fr; gap: 24px; }
+  .stage { height: 600px; }
+  .launchGrid,
+  .brandGrid,
+  .faqGrid { grid-template-columns: 1fr; gap: 40px; }
+  .launchHead { position: static; }
+  .pricesGrid { grid-template-columns: 1fr; gap: 48px; }
+  .secList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .hero { padding: 40px 0 56px; }
+  .who, .launch, .brand, .security, .faq, .close { padding: 72px 0; }
+  .app { padding-top: 72px; }
+  .pricesPin { padding: 72px 0; }
+
+  /* The stand-in font shown before Figtree arrives runs about 2% wider on this paragraph,
+     so on some phones (412px) it wraps one extra line and the phone picture below would
+     jump up when Figtree lands. Holding six lines' room keeps it still. */
+  .heroSub { min-height: 6lh; }
+
+  .stage { height: 500px; }
+  .heroPhone { --pw: 214px; }
+  .backCard { display: none; }
+  .heroPhone { left: 50%; }
+  .callout { width: 172px; padding: 11px 12px; font-size: 0.78rem; border-radius: 13px; }
+  .c4 { width: 150px; }
+  .saved { font-size: 1.6rem; }
+  .billRow { gap: 14px; }
+
+  .whoHead { grid-template-columns: 1fr; gap: 0; margin-bottom: 32px; }
+  .whoHead .lede { justify-self: start; margin-top: 14px; }
+  .whoRow { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; padding: 22px 4px; }
+  .whoName { font-size: 1.2rem; }
+  .whoLine { grid-column: 1; grid-row: 2; font-size: 0.98rem; }
+  .whoRow .arrow { grid-column: 2; grid-row: 1 / span 2; }
+
+  /* On a phone the app screens are a row you swipe; nothing drifts. */
+  .stripWrap {
+    margin-top: 40px;
+    height: 520px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .stripWrap::-webkit-scrollbar { display: none; }
+  .strip { justify-content: flex-start; gap: 20px; padding: 0 20px; translate: none; width: max-content; }
+  .stripItem { width: 232px; scroll-snap-align: center; }
+  .stripPhone { --pw: 232px; }
+
+  .steps { gap: 44px; }
+  .pricePhone { --pw: 240px; }
+  .priceRow { grid-template-columns: minmax(0, 1fr) 3.4rem 5.4rem; gap: 10px; }
+  .priceName { font-size: 0.98rem; }
+  .priceNow { font-size: 1.05rem; }
+
+  .card { padding: 20px 22px; border-radius: 18px; }
+  .cardFields .cardName { font-size: 1.1rem; }
+  .cardFields span { font-size: 0.85rem; }
+
+  /* The statement wraps on a phone, so the drawn mark becomes an underline that grows. */
+  .mark {
+    white-space: normal;
+    background: linear-gradient(var(--sky), var(--sky)) no-repeat 0 92% / calc(var(--p, 1) * 100%) 0.12em;
+  }
+  .markLine { display: none; }
+  .secList { grid-template-columns: 1fr; gap: 24px; margin-top: 40px; }
+  .secList li { flex-direction: row; gap: 16px; }
+}
+
+/* ── Reduced motion: the finished picture, nothing moving ─────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .stage { animation: none; }
+  .shot,
+  .callout,
+  .strike,
+  .included,
+  .count { animation: none; }
+  .kinetic .word { transition: none; }
+  .faqItem::details-content { transition: none; }
+}

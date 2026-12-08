@@ -9,7 +9,6 @@ import Reveal from '../components/Reveal';
 import Button from '../components/Button';
 import Seo from '../components/Seo';
 import CTASection from '../components/CTASection';
-import ProofSlots from '../components/ProofSlots';
 import FeatureGrid from '../components/FeatureGrid';
 import MemberExperience from '../components/MemberExperience';
 import SecurityCompliance from '../components/SecurityCompliance';
@@ -151,9 +150,6 @@ export default function SegmentPage({ slug }) {
 
       {/* 7. Security & compliance */}
       <SecurityCompliance />
-
-      {/* 8. Proof (stats + logos + testimonial) */}
-      <ProofSlots />
 
       {/* 9. FAQ */}
       <FAQ items={c.faqs} />
